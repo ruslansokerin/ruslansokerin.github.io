@@ -66,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:26px}.sl{display:grid;
 </style></head><body>
 <header><div class="logo">Мой <b>2027</b></div><nav id="nav" aria-label="Разделы"></nav><div class="clock" id="clock"></div><button class="gh me" data-do="go" data-id="me" id="t-me">Я и настройки</button></header><main id="app"></main><div id="toast" role="status" aria-live="polite"></div><input type="file" id="file" accept=".json,application/json" hidden>
 <noscript>Включи JavaScript, без него планер не работает.</noscript><script>'use strict';
-const $=i=>document.getElementById(i),DEMO=location.hash==='#demo',KEY='planer-2027'+(DEMO?'-demo2':'');
+const $=i=>document.getElementById(i),DEMO=false,KEY='planer-2027'+(DEMO?'-demo2':'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dt=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)},add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return ymd(d)},gap=(a,b)=>Math.round((Date.UTC(...ymdp(b))-Date.UTC(...ymdp(a)))/864e5),ymdp=k=>{const[y,m,d]=k.split('-').map(Number);return[y,m-1,d]};
 const now=()=>ymd(new Date()),MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MO=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],WD=['вс','пн','вт','ср','чт','пт','сб'],WDL=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
@@ -92,19 +92,7 @@ money:arr(o.money,m=>n(m.a)&&{id:nid(m.id),d:day(m.d,now()),a:r2(n(m.a)),c:s(m.c
 wheel:AREAS.map((_,i)=>clamp(Math.round(n(o.wheel?.[i],5)),0,10))}}
 let S,bad=false;const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=norm(o||(DEMO?demo():{}))};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));bad=false}catch(e){if(!bad)toast('Браузер не даёт сохранять. Скачай копию в настройках');bad=true}};
-function demo(){const t=now(),w=(p,k)=>{const r={};for(let i=1;i<23;i++)if((i*k+i*i)%10<p)r[add(t,-i)]=1;return r},q=dt(t),D=(i,x)=>ymd(new Date(q.getFullYear(),q.getMonth()+i,x)),tasks=[];
-// три дела на каждый день: прошлый месяц, этот и следующий. Первое в дне главное
-const W=[[['Итоги недели','12:00'],['Позвонить родителям',''],['Вечер без телефона','20:00']],[['Спланировать неделю','09:00'],['Ответить на сообщения',''],['Тренировка','19:00']],[['Снять ролик','10:00'],['Созвон с клиентом','12:30'],['Купить продукты','18:00']],[['Смонтировать ролик','10:00'],['Отправить смету',''],['Прогулка 30 минут','19:00']],[['Проект клиента','10:00'],['Ответить на заявки',''],['Тренировка','19:00']],[['Выложить ролик','17:00'],['Проверить расходы',''],['Закрыть хвосты недели','15:00']],[['Уборка дома','11:00'],['Почитать книгу',''],['Ужин с семьёй','18:00']]];
-for(let k=D(-1,1);k<=D(2,0);k=add(k,1))W[dt(k).getDay()].forEach(([x,h],j)=>tasks.push({t:x,h,d:k,top:!j,done:k<t||k===t&&j===1,at:k<=t?k:''}));
-// зарплата 2400, траты ровно 200 в месяц
-const pay=[[1,2400,'Зарплата','1'],[2,-24,'Продукты'],[3,-8,'Транспорт'],[4,-8,'Кафе'],[5,-13,'Подписки','3'],[8,-22,'Продукты'],[10,-8,'Транспорт'],[11,-10,'Кафе'],[12,-25,'Связь и интернет','2'],[15,-26,'Продукты'],[17,-8,'Транспорт'],[18,-10,'Кафе'],[20,-18,'Подарки'],[22,-20,'Продукты']];
-return{name:'',cur:'€',aims:[{t:'Закрыть проект клиента',p:PW()},{t:'Составить план января',p:PW(),done:true},{t:'Снять 8 роликов',p:PM()},{t:'Отложить 500 € на подушку',p:PM()}],
-tasks,
-habits:[['Двигаться 30 минут',8,3],['Читать перед сном',7,7],['Без телефона с утра',6,1],['План на завтра',8,9]].map(([t2,p,k])=>({t:t2,from:add(t,-22),log:{...w(p,k),...(k===3||k===9?{[t]:1}:{}),[add(t,-1)]:1,[add(t,-2)]:1}})),
-water:{[t]:5,[add(t,-1)]:8,[add(t,-2)]:7},sleep:Object.fromEntries([7.5,6.5,8,7,7.5,6,8].map((v,i)=>[add(t,-i),v])),focus:{[t]:50},line:{[add(t,-1)]:'Сделал главное до обеда. Вечер свободный.',[add(t,-2)]:'Поздно лёг, но на тренировку сходил.'},
-goals:[{t:'Прочитать книги',cur:3,target:24,unit:'книг',by:END,from:START},{t:'Накопить подушку',cur:1200,target:6000,unit:'€',by:END,from:START},{t:'Пробежать',cur:42,target:500,unit:'км',by:END,from:START}],
-base:-4400,regs:[['1','Зарплата',2400,1],['2','Связь и интернет',-25,12],['3','Подписки',-13,5]].map(([i,x,a,day])=>({id:i,t:x,a,day,from:D(-3,1)})),debts:[{id:'5',t:'Рассрочка за телефон',left:320,sum:800,pay:40,rate:0,day:29,from:D(1,1)},{id:'6',t:'Саша',me:false,left:120,sum:120}],
-money:[0,-1,-2].flatMap(i=>pay.map(([x,a,c,ref])=>({d:D(i,x),a,c,ref}))).filter(x=>x.d<=t),plan:2400,save:{target:6000,have:1200,by:END},wheel:[7,6,8,4,7,5,8,4]}}
+
 // ---- расчёты
 const todayList=()=>{const t=now();return S.tasks.filter(x=>x.d===t||(x.d<t&&(!x.done||x.at===t))).sort((a,b)=>a.done-b.done||b.top-a.top||(a.h||'99').localeCompare(b.h||'99'))};
 function score(k){const t=k===now()?todayList():S.tasks.filter(x=>x.d===k),h=S.habits.filter(x=>x.from<=k||x.log[k]),w=k===now()||S.water[k]?1:0,all=t.reduce((s,x)=>s+wt(x),0)+h.length+w;return all?Math.round(100*(t.filter(x=>k===now()?x.done:lateDone(x,k)).reduce((s,x)=>s+wt(x),0)+h.filter(x=>x.log[k]).length+(w&&(S.water[k]||0)>=S.waterGoal?1:0))/all):0}
